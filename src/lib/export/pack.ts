@@ -3,12 +3,12 @@
 
 import type { FinancialYear } from '../dates';
 import { formatDate } from '../dates';
-import { centsToDecimal } from '../money';
+import { centsToDecimal, plainSpaces } from '../money';
 import { categoryLabel, type ExpenseCategory } from '../expenseCategories';
 import type { BusinessSettings, InvoiceWithDetails } from '../types';
 import { paymentMethodLabel } from '../types';
 import { invoiceFileName } from '../share';
-import { toCsv } from './csv';
+import { BOM, toCsv } from './csv';
 import { packName, receiptFileName } from './names';
 import { computeYearReport, type YearReport } from './yearReport';
 import type { ZipEntry } from './zip';
@@ -95,7 +95,7 @@ export function packReadme(data: YearData, generatedAt: Date, r = yearReportOf(d
   const lines = [
     `${s.trading_name}: records for the ${data.fy.label} tax year`,
     `Period: ${formatDate(data.fy.start)} to ${formatDate(data.fy.end)} (${data.fy.start} to ${data.fy.end})`,
-    `Generated: ${generatedAt.toLocaleString('en-ZA', { dateStyle: 'long', timeStyle: 'short' })} by ${BRAND.appName}`,
+    `Generated: ${plainSpaces(generatedAt.toLocaleString('en-ZA', { dateStyle: 'long', timeStyle: 'short' }))} by ${BRAND.appName}`,
     '',
     'WHAT IS IN THIS FOLDER',
     '  summary.csv    Totals for the year: money received, invoiced, outstanding at year end,',
@@ -117,13 +117,13 @@ export function packReadme(data: YearData, generatedAt: Date, r = yearReportOf(d
     '  - Deleted expenses are not included here. They are kept in the full backup and the',
     '    audit log, as are all changes to financial records.',
     '',
-    `TOTALS  received ${centsToDecimal(r.receivedCents)}  ·  invoiced ${centsToDecimal(r.invoicedCents)}  ·  expenses ${centsToDecimal(r.expensesCents)}  ·  received minus expenses ${centsToDecimal(r.netCents)}`,
-    `COUNTS  ${r.invoiceCount} invoices (+${r.voidCount} void)  ·  ${r.paymentCount} payments  ·  ${r.expenseCount} expenses`,
+    `TOTALS  received ${centsToDecimal(r.receivedCents)}  |  invoiced ${centsToDecimal(r.invoicedCents)}  |  expenses ${centsToDecimal(r.expensesCents)}  |  received minus expenses ${centsToDecimal(r.netCents)}`,
+    `COUNTS  ${r.invoiceCount} invoices (+${r.voidCount} void)  |  ${r.paymentCount} payments  |  ${r.expenseCount} expenses`,
   ];
   if (skipped.length) {
     lines.push('', 'MISSING FILES (could not be downloaded when this pack was made):', ...skipped.map((p) => `  ${p}`));
   }
-  lines.push('', `Contact: ${s.phone} · ${s.email}`);
+  lines.push('', `Contact: ${s.phone} | ${s.email}`);
   return lines.join('\r\n') + '\r\n';
 }
 
@@ -160,6 +160,6 @@ export function packEntries(data: YearData, deps: PackDeps): { root: string; ent
     });
   }
   // Last, so it can list anything that couldn't be fetched
-  entries.push({ path: `${root}/README.txt`, data: async () => new TextEncoder().encode(packReadme(data, new Date(), r, missing)) });
+  entries.push({ path: `${root}/README.txt`, data: async () => new TextEncoder().encode(BOM + packReadme(data, new Date(), r, missing)) });
   return { root, entries };
 }

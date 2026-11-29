@@ -28,5 +28,6 @@ describe('backup', () => {
     expect(json.tables.expenses).toHaveLength(3);
     expect(json.row_counts.customers).toBe(1);
     expect(strFromU8(files[`${root}README.txt`]!)).toContain('MISSING RECEIPTS');
+    expect([...files[`${root}README.txt`]!.subarray(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
   });
 });

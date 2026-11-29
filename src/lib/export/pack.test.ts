@@ -75,7 +75,11 @@ describe('export pack ZIP', () => {
       ].map((f) => `${root}/${f}`),
     );
     expect(strFromU8(files[`${root}/invoices/BMS-0001.pdf`]!.subarray(0, 5))).toBe('%PDF-');
-    const readme = strFromU8(files[`${root}/README.txt`]!);
+    const readmeBytes = files[`${root}/README.txt`]!;
+    // UTF-8 marker first, then plain ASCII: no viewer can misread it (e.g. "·" shown as Chinese)
+    expect([...readmeBytes.subarray(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+    expect([...readmeBytes.subarray(3)].every((b) => b < 0x80)).toBe(true);
+    const readme = strFromU8(readmeBytes);
     expect(readme).toContain('records for the 2026/27 tax year');
     expect(readme).toContain('1 Mar 2026 to 28 Feb 2027');
     expect(readme).toContain('MISSING FILES');

@@ -5,6 +5,8 @@
 import type { InvoiceWithDetails } from '../types';
 import { invoiceFileName } from '../share';
 import type { ZipEntry } from './zip';
+import { BOM } from './csv';
+import { plainSpaces } from '../money';
 import { BRAND } from '../../brand';
 
 export const BACKUP_TABLES = ['business_settings', 'team_members', 'customers', 'quotes', 'quote_lines', 'invoices', 'invoice_lines', 'payments', 'expenses', 'audit_log'] as const;
@@ -47,10 +49,12 @@ export function backupEntries(root: string, data: BackupData, deps: BackupDeps, 
   entries.push({
     path: `${root}/README.txt`,
     data: async () =>
+      // BOM: tells phone and PC text viewers this is UTF-8 (without it some guess another encoding)
       new TextEncoder().encode(
+        BOM +
         [
           `${BRAND.appName}: full backup`,
-          `Made: ${meta.generatedAt.toLocaleString('en-ZA', { dateStyle: 'long', timeStyle: 'short' })}`,
+          `Made: ${plainSpaces(meta.generatedAt.toLocaleString('en-ZA', { dateStyle: 'long', timeStyle: 'short' }))}`,
           '',
           '  data.json    Every record: business settings, clients, quotes, invoices and their lines,',
           '               payments, expenses (deleted ones included) and the audit log of every change.',
